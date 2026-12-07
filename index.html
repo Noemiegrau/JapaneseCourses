@@ -349,11 +349,19 @@ function cardsOf(i){const x=D[i],o=[];
 const ALL={};for(let i=0;i<90;i++)cardsOf(i).forEach(c=>ALL[c.id]=c);
 
 /* ---------- state ---------- */
-let S={done:{},blk:{},names:["Noémie","Partenaire"],cards:{},dir:"jf",cur:0};
+let S={done:{},blk:{},names:["Noémie","Partenaire"],cards:{},dir:"jf",cur:0,rv:{d:"",n:0}};
 try{const r=localStorage.getItem("JapaneseCourses");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 const save=()=>{try{localStorage.setItem("JapaneseCourses",JSON.stringify(S))}catch(e){}};
 const firstOpen=()=>{for(let i=0;i<90;i++)if(!S.done[i])return i;return 89};
-const dueList=()=>{const t=today();return Object.keys(S.cards).filter(id=>ALL[id]&&S.cards[id].due<=t)};
+/* plafond : jamais plus de MAXR cartes par jour, même après une pause ou une perte de données */
+const MAXR=30;
+const doneToday=()=>S.rv&&S.rv.d===today()?S.rv.n:0;
+const dueList=()=>{const t=today(),left=Math.max(0,MAXR-doneToday());
+ return Object.keys(S.cards).filter(id=>ALL[id]&&S.cards[id].due<=t)
+  .sort((a,b)=>S.cards[a].due<S.cards[b].due?-1:S.cards[a].due>S.cards[b].due?1:0).slice(0,left)};
+/* premier jour à partir de "from" qui a encore de la place sous le plafond */
+const slot=from=>{const n={};for(const id in S.cards){const d=S.cards[id].due;n[d]=(n[d]||0)+1}
+ let d=from;for(let k=0;k<730&&(n[d]||0)>=MAXR;k++)d=addD(d,1);return d};
 
 /* ---------- speech ---------- */
 let VO=null;const pickV=()=>{try{VO=speechSynthesis.getVoices().find(v=>/^ja/i.test(v.lang))||null}catch(e){}};
@@ -385,7 +393,7 @@ function drawDay(){const i=S.cur,x=D[i],w=Math.floor(i/7),prof=S.names[i%2];
 }
 $("#v-jour").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
  if(t.id==="prev"&&S.cur>0)S.cur--;else if(t.id==="next"&&S.cur<89)S.cur++;
- else if(t.id==="stamp"){const i=S.cur;S.done[i]=1;for(let b=0;b<4;b++)S.blk[i+"-"+b]=1;const tm=addD(today(),1);cardsOf(i).forEach(c=>{if(!S.cards[c.id])S.cards[c.id]={b:0,due:i===0?today():tm}});save();drawGrid(i);drawDay();window.scrollTo({top:0,behavior:"smooth"});return}
+ else if(t.id==="stamp"){const i=S.cur;S.done[i]=1;for(let b=0;b<4;b++)S.blk[i+"-"+b]=1;const tm=addD(today(),1);cardsOf(i).forEach(c=>{if(!S.cards[c.id])S.cards[c.id]={b:0,due:i===0?today():slot(tm)}});save();drawGrid(i);drawDay();window.scrollTo({top:0,behavior:"smooth"});return}
  else if(t.id==="undo")delete S.done[S.cur];else return;
  save();drawGrid();drawDay();if(t.id!=="undo")window.scrollTo({top:0})});
 $("#v-jour").addEventListener("change",e=>{const c=e.target.closest("input[data-b]");if(!c)return;if(c.checked)S.blk[c.dataset.b]=1;else delete S.blk[c.dataset.b];save()});
@@ -396,12 +404,12 @@ function drawProg(){$("#v-programme").innerHTML=WK.map((w,k)=>{const days=[];for
 $("#v-programme").addEventListener("click",e=>{const b=e.target.closest("button[data-d]");if(!b)return;S.cur=+b.dataset.d;save();drawGrid();show("jour");window.scrollTo({top:0})});
 
 /* ---------- révisions ---------- */
-let Q=[],qi=0,shown=false,okN=0,koN=0;
-function startRev(){Q=dueList().sort(()=>Math.random()-.5);qi=0;shown=false;okN=0;koN=0;drawRev()}
+let Q=[],N0=0,qi=0,shown=false,okN=0,koN=0;
+function startRev(){Q=dueList().sort(()=>Math.random()-.5);N0=Q.length;qi=0;shown=false;okN=0;koN=0;drawRev()}
 function drawRev(){const seg='<div class="seg" role="group" aria-label="Sens"><button data-dir="jf" aria-pressed="'+(S.dir==="jf")+'">japonais → français</button><button data-dir="fj" aria-pressed="'+(S.dir==="fj")+'">français → japonais</button></div>';
  const total=Object.keys(S.cards).length;let body;
  if(!total)body='<div class="fc"><div class="b">Aucune carte pour l\'instant.</div><div class="note">Les kana, kanji et mots d\'une journée entrent ici quand vous la tamponnez. Ensuite, chaque carte revient au bon moment : 1, 2, 4, 7, 15 puis 30 jours.</div></div>';
- else if(qi>=Q.length)body='<div class="fc"><div class="f fr">お疲れさま</div><div class="b">'+(Q.length?okN+" sues, "+koN+" à revoir. ":"")+"Rien d'autre à réviser aujourd'hui.</div><div class=\"note\">"+total+" cartes dans votre paquet. Revenez demain.</div></div>";
+ else if(qi>=Q.length)body='<div class="fc"><div class="f fr">お疲れさま</div><div class="b">'+(Q.length?okN+" sues, "+koN+" à revoir. ":"")+(doneToday()>=MAXR?"Quota de "+MAXR+" cartes atteint pour aujourd'hui.":"Rien d'autre à réviser aujourd'hui.")+"</div><div class=\"note\">"+total+" cartes dans votre paquet. Revenez demain.</div></div>";
  else{const c=ALL[Q[qi]],jf=S.dir==="jf",front=jf?c.f:c.b,back=jf?c.b:c.f;
   body='<p class="note">Carte '+(qi+1)+" sur "+Q.length+'</p><div class="fc"><div class="f'+(jf?"":" fr")+'">'+(jf?'<span class="jp" data-say="'+esc(c.f)+'">'+esc(front)+"</span>":esc(front))+"</div>"+(shown?'<div class="b">'+(jf?esc(back):'<span class="jp" data-say="'+esc(c.f)+'">'+esc(back)+"</span>")+"</div>":"")+"</div>"+
   (shown?'<div class="row"><button class="btn" data-a="ko">Je ne savais pas</button><button class="btn pri" data-a="ok">Je savais</button></div>':'<div class="row"><button class="btn pri" data-a="show">Voir la réponse</button></div>')}
@@ -410,7 +418,8 @@ $("#v-revisions").addEventListener("click",e=>{const b=e.target.closest("button"
  if(b.dataset.dir){S.dir=b.dataset.dir;save();drawRev();return}
  const a=b.dataset.a,id=Q[qi];if(!a)return;
  if(a==="show"){shown=true;const c=ALL[id];if(S.dir==="fj")say(c.f)}
- else{const c=S.cards[id];if(a==="ok"){c.b=Math.min(c.b+1,6);c.due=addD(today(),IV[c.b]);okN++}else{c.b=0;c.due=addD(today(),1);koN++;if(!Q.slice(qi+1).includes(id))Q.push(id+"")}
+ else{const c=S.cards[id];if(qi<N0){if(!S.rv||S.rv.d!==today())S.rv={d:today(),n:0};S.rv.n++}
+  if(a==="ok"){c.b=Math.min(c.b+1,6);c.due=slot(addD(today(),IV[c.b]));okN++}else{c.b=0;c.due=addD(today(),1);koN++;if(!Q.slice(qi+1).includes(id))Q.push(id+"")}
   save();qi++;shown=false;drawGrid()}
  drawRev()});
 
