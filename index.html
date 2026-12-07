@@ -350,8 +350,8 @@ const ALL={};for(let i=0;i<90;i++)cardsOf(i).forEach(c=>ALL[c.id]=c);
 
 /* ---------- state ---------- */
 let S={done:{},blk:{},names:["Noémie","Partenaire"],cards:{},dir:"jf",cur:0};
-try{const r=localStorage.getItem("nihongo90");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
-const save=()=>{try{localStorage.setItem("nihongo90",JSON.stringify(S))}catch(e){}};
+try{const r=localStorage.getItem("JapaneseCourses");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem("JapaneseCourses",JSON.stringify(S))}catch(e){}};
 const firstOpen=()=>{for(let i=0;i<90;i++)if(!S.done[i])return i;return 89};
 const dueList=()=>{const t=today();return Object.keys(S.cards).filter(id=>ALL[id]&&S.cards[id].due<=t)};
 
