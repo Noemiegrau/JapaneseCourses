@@ -358,7 +358,8 @@ const MAXR=30;
 const doneToday=()=>S.rv&&S.rv.d===today()?S.rv.n:0;
 const dueList=()=>{const t=today(),left=Math.max(0,MAXR-doneToday());
  return Object.keys(S.cards).filter(id=>ALL[id]&&S.cards[id].due<=t)
-  .sort((a,b)=>S.cards[a].due<S.cards[b].due?-1:S.cards[a].due>S.cards[b].due?1:0).slice(0,left)};
+  /* priorité : les cartes les moins sues (récentes ou ratées) d'abord, puis les plus en retard */
+  .sort((a,b)=>{const A=S.cards[a],B=S.cards[b];return A.b-B.b||(A.due<B.due?-1:A.due>B.due?1:0)}).slice(0,left)};
 /* premier jour à partir de "from" qui a encore de la place sous le plafond */
 const slot=from=>{const n={};for(const id in S.cards){const d=S.cards[id].due;n[d]=(n[d]||0)+1}
  let d=from;for(let k=0;k<730&&(n[d]||0)>=MAXR;k++)d=addD(d,1);return d};
