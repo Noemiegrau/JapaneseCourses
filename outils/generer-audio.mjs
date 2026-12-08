@@ -20,7 +20,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import * as Core from "../src/shared/core.ts";
-import { PLACES, TRIPS, rubyPlain } from "../src/shared/places/index.ts";
+import { PLACES, TRIPS, rubyKana, rubyPlain } from "../src/shared/places/index.ts";
 import { checkReadings } from "./verifier-lectures.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -50,6 +50,8 @@ const isMora = t => /^[ぁ-ゖァ-ヺ][ゃゅょャュョァィゥェォ]?$/.tes
 const PART = /(?<=[ぁ-ゖァ-ヺー一-鿿])は(?=[\s、。？！?!]|$)/g;   // は en fin de mot = particule probable
 /* textes de la section « Voyage » : ce que la voix doit lire quand elle lirait un kanji autrement que la fiche */
 const SPEECH = new Map();
+/* la lecture tout en kana des mêmes textes : solution de secours quand la voix reste muette sur un mot */
+const KANA = new Map();
 function synthPlan(key) {
   if (isMora(key)) {                                   // son isolé : on le tient ~300 ms
     if (key === "ん" || key === "ン") return { text: "んん", rate: 100, mora: true };
@@ -151,7 +153,8 @@ async function build(key) {
     }
   }
   PART.lastIndex = 0;
-  const m = master(w);
+  let m = master(w);
+  if (!m && KANA.has(key)) { w = await tts(KANA.get(key), plan.rate); m = master(w); }
   if (!m) { report.failed.push(key + " (silence)"); return; }
   const tmpWav = path.join(TMP, id + ".wav");
   writeWav(tmpWav, m.out, w.sr);
@@ -163,7 +166,13 @@ async function build(key) {
 /* les textes de la section « Voyage » : noms de lieux, lignes à lire, mots utiles, phrases des récits */
 function placeKeys() {
   const set = new Set(), src = [];
-  const add = jp => { const k = Core.sayKey(rubyPlain(jp)); if (k) { set.add(k); src.push(jp); } };
+  const add = jp => {
+    const k = Core.sayKey(rubyPlain(jp));
+    if (!k) return;
+    set.add(k); src.push(jp);
+    const kana = Core.sayKey(rubyKana(jp));
+    if (kana && kana !== k && !KANA.has(k)) KANA.set(k, kana);
+  };
   for (const p of PLACES) {
     add(p.name.jp);
     for (const r of p.readings) { for (const l of r.lines) add(l.jp); for (const w of r.words || []) add(w[0]); }
