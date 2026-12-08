@@ -1,6 +1,6 @@
 /* Us.tsx — « Nous deux » : prénoms et profils, appareils (QR code), réglages de cet appareil, sauvegardes,
    historique, remise à zéro. Tout l'affichage suit l'état (store) : rien n'est modifié à la main dans le DOM. */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { today } from "../../shared/core.ts";
@@ -28,7 +28,10 @@ function Profil({ w }: { w: Profile }) {
   /* saisie en cours (null : on affiche le prénom enregistré) ; envoyé à la sortie du champ */
   const [draft, setDraft] = useState<string | null>(null);
   const saved = st.names[w];
+  /* Échap : la sortie du champ qui suit ne doit rien enregistrer */
+  const dropped = useRef(false);
   const commit = () => {
+    if (dropped.current) { dropped.current = false; setDraft(null); return; }
     if (draft === null) return;
     const n = cleanName(draft);
     setDraft(null);
@@ -45,7 +48,7 @@ function Profil({ w }: { w: Profile }) {
         onBlur={commit}
         onKeyDown={e => {
           if (e.key === "Enter") e.currentTarget.blur();
-          if (e.key === "Escape") { setDraft(null); e.currentTarget.blur(); }
+          if (e.key === "Escape") { dropped.current = true; e.currentTarget.blur(); }
         }} />
       <small>{s.total ? plural(s.due, "carte") + " à revoir" : "Prof les jours " + (w === "a" ? "impairs" : "pairs")}</small>
       {me

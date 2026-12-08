@@ -6,7 +6,7 @@ import globals from "globals";
 
 export default tseslint.config(
   {
-    ignores: ["dist/", "node_modules/", "ancien/", "audio/", "photos/", "reports/", "research_notes/", "donnees/",
+    ignores: ["dist/", "dist-pages/", "node_modules/", "ancien/", "audio/", "photos/", "reports/", "research_notes/", "donnees/",
       "test-results/", "playwright-report/", "public/"],
   },
   js.configs.recommended,
