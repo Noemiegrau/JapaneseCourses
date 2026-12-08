@@ -1,0 +1,44 @@
+{
+  "name": "japonais-90-jours",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Programme de japonais à deux : une heure par jour pendant 90 jours.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node outils/dev.mjs",
+    "build": "vite build",
+    "start": "node src/server/index.ts",
+    "verifier": "tsc --noEmit && eslint .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "audio": "node outils/generer-audio.mjs",
+    "build:pages": "node outils/publier-pages.mjs"
+  },
+  "dependencies": {
+    "@types/leaflet": "^1.9.23",
+    "express": "^5.3.0",
+    "leaflet": "^1.9.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.65.2",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

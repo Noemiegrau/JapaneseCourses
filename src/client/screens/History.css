@@ -1,0 +1,12 @@
+/* Historique : une ligne = pastille d'icône (couleur de l'étape), phrase, auteur et heure, action à droite. */
+.hintro { font-size: 15px; margin: -6px 0 16px; }
+.hrow { justify-content: flex-start; }
+.hrow .hi { flex: none; width: 40px; height: 40px; border-radius: 13px; background: var(--cb); color: var(--c); display: grid; place-items: center; font-weight: 700; }
+.hrow .hx { flex: 1; min-width: 0; }
+.hrow .ht { display: block; font-weight: 600; font-size: 15.5px; line-height: 1.3; }
+.hrow .hx small { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+.hrow .hx small .av { width: 18px; height: 18px; font-size: 10px; }
+.hrow .btn.sm { flex: none; }
+.hrow .hnote { flex: none; font-size: 13px; color: var(--mut); font-style: italic; text-align: right; max-width: 90px; }
+.hrow.undone .hi, .hrow.undone .hx { opacity: .55; }
+.hrow.undone .ht { text-decoration: line-through; }

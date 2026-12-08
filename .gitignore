@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-pages/
+donnees/
+ancien/
+test-results/
+playwright-report/
+__pycache__/
+.DS_Store
