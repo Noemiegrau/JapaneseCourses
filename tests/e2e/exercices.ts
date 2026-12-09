@@ -5,6 +5,7 @@ import { expect } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { D, EC, buildQuiz, kanjiOf, pKana, pV } from "../../src/shared/core.ts";
 import type { QMcq, QOrder, QPairs, Question } from "../../src/shared/core.ts";
+import { romajiRuns } from "../../src/shared/romaji.ts";
 import { toileDessinee, toucherPuisVoir, tracer } from "./aides.ts";
 
 export type Etape = "rev" | "lec" | "quiz" | "duo" | "eco";
@@ -13,6 +14,9 @@ export const ETAPES: readonly Etape[] = ["rev", "lec", "quiz", "duo", "eco"];
 export const cle = (jour: number, etape: Etape, qui: "a" | "b"): string => (jour - 1) + "." + etape + (etape === "rev" || etape === "quiz" ? "." + qui : "");
 
 export const titre = (page: Page, nom: string | RegExp): Locator => page.getByRole("heading", { name: nom });
+/** Un titre tel qu'il s'affiche : chaque passage en japonais est suivi de sa transcription en lettres latines
+    (« J'aime : すき, きらい » → « J'aime : すきsuki, きらいkirai »). */
+export const avecLecture = (t: string): string => romajiRuns(t).map(r => r.t + (r.ro ?? "")).join("");
 
 /** Ouvre directement une étape (adresse /jour/n/étape) et attend l'écran d'exercice. */
 export async function ouvrirEtape(page: Page, jour: number, etape: Etape): Promise<void> {

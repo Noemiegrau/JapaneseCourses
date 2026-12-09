@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { PLACES, rubyPlain } from "../../shared/places/index.ts";
 import { asset } from "../env.ts";
 import { useStore } from "../store.ts";
+import { Ro } from "../ui/Ro.tsx";
 import { useToday } from "../util.ts";
 import { dailyPick } from "./geo.ts";
 
@@ -20,7 +21,7 @@ export default function Escale() {
       <Link className="escale" to={"/voyage/lieu/" + p.id}>
         {ph ? <img src={asset("photos/" + encodeURIComponent(ph.file))} alt="" loading="lazy" decoding="async" onError={e => { e.currentTarget.style.display = "none"; }} /> : null}
         <span className="t">
-          <b lang="ja">{rubyPlain(p.name.jp)}</b>
+          <b lang="ja">{rubyPlain(p.name.jp)}<Ro t={p.name.jp} mode="ruby" /></b>
           <span>{p.name.fr} · {p.city.fr}</span>
           <small>{p.tagline}</small>
         </span>

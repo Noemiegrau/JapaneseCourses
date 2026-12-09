@@ -1,8 +1,7 @@
 /* trip.tsx — les voyages : petite carte du parcours, présentation d'un voyage avec ses étapes, bandeau « Étape 3 / 9 ».
    Les distances sont calculées à vol d'oiseau ; aucun temps de trajet n'est inventé. */
 import type { Place, Trip } from "../../shared/places/index.ts";
-import { rubyPlain } from "../../shared/places/index.ts";
-import { Hanko, Icon, Ruby, Say, Txt } from "./bits.tsx";
+import { Hanko, Icon, RubyRo, Say, Txt } from "./bits.tsx";
 import { kindOf, km, kmLabel } from "./geo.ts";
 import { proj, viewBoxFor } from "./outline.ts";
 import { Thumb } from "./place.tsx";
@@ -59,7 +58,7 @@ export function TripBody({ trip, stops, visited, onStop }: { trip: Trip; stops: 
               <span className="vy-stop-n">{visited[p.id] ? <Hanko /> : i + 1}</span>
               <Thumb place={p} />
               <span className="vy-stop-t">
-                <b lang="ja">{rubyPlain(p.name.jp)}</b>
+                <b lang="ja"><RubyRo plain text={p.name.jp} /></b>
                 <span>{p.name.fr}</span>
                 <small>{p.city.fr}</small>
               </span>
@@ -84,7 +83,7 @@ export function StageBanner({ trip, stops, idx, onGo, onQuit, onOverview }: {
       </button>
       <button type="button" className="vy-stage-c" onClick={onOverview} aria-label="Voir toutes les étapes">
         <span className="vy-stage-n">Étape <b>{idx + 1}</b> / {stops.length}</span>
-        <span className="vy-stage-t" lang="ja"><Ruby text={trip.jp} /></span>
+        <span className="vy-stage-t" lang="ja"><RubyRo text={trip.jp} /></span>
         {next ? <small>Ensuite : {next.name.fr} · {kmLabel(km(stops[idx]!, next))}</small> : <small>Dernière étape du voyage</small>}
       </button>
       <button type="button" className="vy-stage-a pri" disabled={!next} onClick={() => next && onGo(next.id)} aria-label={next ? "Étape suivante : " + next.name.fr : "Pas d'étape suivante"}>

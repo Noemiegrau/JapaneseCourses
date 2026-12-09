@@ -15,6 +15,7 @@ import { Jp } from "../ui/Jp.tsx";
 import { Seg } from "../ui/Seg.tsx";
 import { useKeys } from "../ui/Sheet.tsx";
 import type { Profile } from "../../shared/state.ts";
+import { Ro } from "../ui/Ro.tsx";
 
 interface Last { uid: string; id: string; qi: number; ok: boolean; pushed: boolean }
 interface Sess { Q: string[]; N0: number; qi: number; shown: boolean; okN: number; koN: number; last: Last | null }
@@ -24,19 +25,21 @@ function Face({ c, jf }: { c: Card; jf: boolean }) {
   const gcls = c.t === "kanji" ? "kj" : c.t === "kana" ? (n > 1 ? "kj" : "kn") : n > 7 ? "md" : "";
   const tag = <span className="chip tag">{cardLabel(c)}</span>;
   const glyph = <div className={"g " + gcls} lang="ja">{c.f}</div>;
+  /* un mot s'accompagne de sa transcription ; pas un kana (sa lecture est la réponse), ni un kanji (lectures au verso) */
+  const ro = c.t === "mot" ? <Ro t={c.f} /> : null;
   return (
     <>
       <div className="face recto">
         {tag}
-        {jf ? glyph : <div className="g fr">{fr}</div>}
+        {jf ? <>{glyph}{ro}</> : <div className="g fr">{fr}</div>}
         <div className="hint">Réponds de tête, puis touche la carte</div>
       </div>
       <div className="face verso">
         {tag}
         <button type="button" className="ib spk" data-say={cardSay(c)} aria-label="Écouter"><Icon name="spk" /></button>
-        {glyph}
+        {glyph}{ro}
         <div className="a">{fr}</div>
-        {ki ? <div className="a2" lang="ja">{ki.readings.map(r => r.disp).join("・")}</div> : null}
+        {ki ? <div className="a2" lang="ja">{ki.readings.map(r => r.disp).join("・")}<Ro t={ki.readings.map(r => r.disp).join("・")} /></div> : null}
         {ex ? <div className="ex"><Jp text={ex[0]} /><br />{ex[1]}</div> : null}
       </div>
     </>

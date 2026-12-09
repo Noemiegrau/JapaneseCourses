@@ -1,12 +1,13 @@
 /* app.ts — l'application Express : l'API (/api/…), les sons (/audio/…), les photos (/photos/…) et l'interface compilée. */
 import express from "express";
 import type { NextFunction, Request, Response } from "express";
-import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
 import { checkEnvelope } from "../shared/actions.ts";
 import type { Envelope } from "../shared/actions.ts";
 import type { Store } from "./store.ts";
+import { listAudio } from "./sons.ts";
+import type { AudioList } from "./sons.ts";
 
 export const APP_ID = "japonais-90-jours";
 
@@ -67,13 +68,9 @@ export function createApp(opt: AppOptions): { app: express.Express; notify: () =
   });
 
   /* liste des sons enregistrés (lue dans le dossier audio/ : c'est lui qui fait foi) */
-  let audioCache: { at: number; body: { ids: string[] } } | null = null;
+  let audioCache: { at: number; body: AudioList } | null = null;
   api.get("/audio", (_req, res) => {
-    if (!audioCache || Date.now() - audioCache.at > 30_000) {
-      let ids: string[] = [];
-      try { ids = fs.readdirSync(path.join(opt.root, "audio")).filter(f => /^[0-9a-f]{8}\.m4a$/.test(f)).map(f => f.slice(0, 8)); } catch { ids = []; }
-      audioCache = { at: Date.now(), body: { ids } };
-    }
+    if (!audioCache || Date.now() - audioCache.at > 30_000) audioCache = { at: Date.now(), body: listAudio(path.join(opt.root, "audio")) };
     res.json(audioCache.body);
   });
 

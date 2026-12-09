@@ -124,6 +124,9 @@ function Layout() {
     const r = document.documentElement;
     if (theme === "auto") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", theme);
   }, [theme]);
+  /* la transcription en lettres latines sous le japonais : masquée par le style quand le réglage est éteint */
+  const ro = v.prefs.romaji;
+  useLayoutEffect(() => { document.documentElement.setAttribute("data-ro", ro ? "on" : "off"); }, [ro]);
   /* changement d'écran : la feuille ouverte par openSheet se ferme */
   useEffect(() => { closeSheet(); }, [loc.pathname]);
   const flowing = !!h.flow;

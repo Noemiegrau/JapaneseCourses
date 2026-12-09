@@ -9,6 +9,7 @@ import { Fin, Flow } from "../ui/Flow.tsx";
 import { Icon } from "../ui/Icon.tsx";
 import { Prose } from "../ui/Jp.tsx";
 import { Seg } from "../ui/Seg.tsx";
+import { Ro } from "../ui/Ro.tsx";
 
 const lien = (t: string): [string, string][] => {
   const l: [string, string][] = [];
@@ -80,7 +81,7 @@ export function Listening({ day }: { day: number }) {
               {ph.map((p, k) => (
                 <li key={k} ref={el => { items.current[k] = el; }} className={k === cur ? "on" : undefined} onClick={() => void run(k)}>
                   <span className="n">{k + 1}</span>
-                  <span><span lang="ja">{p.jp}</span><small>{p.fr}</small></span>
+                  <span><span lang="ja">{p.jp}</span><Ro t={p.jp} /><small>{p.fr}</small></span>
                 </li>
               ))}
             </ol>

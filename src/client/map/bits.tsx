@@ -2,37 +2,45 @@
    icônes, tampon. */
 import { useRef } from "react";
 import type { ReactNode } from "react";
-import { rubyParts } from "../../shared/places/index.ts";
+import { rubyParts, rubyPlain } from "../../shared/places/index.ts";
 import type { Ruby as RubyText } from "../../shared/places/index.ts";
 import { speak } from "./bridge.ts";
 import { kindOf } from "./geo.ts";
 import { asset } from "../env.ts";
+import { Ro, roOf } from "../ui/Ro.tsx";
 
 /** Japonais annoté : les furigana s'affichent au-dessus des kanji (masqués par la classe .vy-nofuri d'un parent). */
 export function Ruby({ text }: { text: RubyText }) {
   return <>{rubyParts(text).map((p, i) => (p.r ? <ruby key={i}>{p.t}<rt>{p.r}</rt></ruby> : <span key={i}>{p.t}</span>))}</>;
 }
 
-/* suites de caractères japonais (kana, kanji, ponctuation japonaise) au milieu d'un texte français */
-const JP_RUN = /[\u3000-\u303f\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff01-\uff60\uff66-\uff9f]+/g;
-function mixed(t: string, k: number): ReactNode[] {
-  const out: ReactNode[] = [];
-  let last = 0;
-  for (const m of t.matchAll(JP_RUN)) {
-    if (m.index > last) out.push(t.slice(last, m.index));
-    out.push(<span key={k + "." + m.index} lang="ja" className="vy-jpi">{m[0]}</span>);
-    last = m.index + m[0].length;
-  }
-  if (last < t.length) out.push(t.slice(last));
-  return out;
+/** Japonais annoté et, dessous, sa transcription en lettres latines (plain : sans les furigana). Sans rien à
+    transcrire (un prix, un kanji sans lecture), le japonais seul. */
+export function RubyRo({ text, plain }: { text: RubyText; plain?: boolean }) {
+  const jp = plain ? rubyPlain(text) : <Ruby text={text} />;
+  if (!roOf(text, "ruby")) return <>{jp}</>;
+  return <span className="vy-jr"><span>{jp}</span><Ro t={text} mode="ruby" /></span>;
 }
+
+/* une suite de japonais au milieu d'un texte français : groupes annotés {漢字|かんじ}, kana, kanji, ponctuation
+   japonaise, avec les chiffres collés devant (900円) et les espaces entre deux morceaux de japonais */
+const JP_C = "\\u3000-\\u303f\\u3040-\\u30ff\\u3400-\\u4dbf\\u4e00-\\u9fff\\uf900-\\ufaff\\uff01-\\uff60\\uff66-\\uff9f";
+const JP_BIT = "(?:[0-9][0-9,.:]*)?(?:\\{[^{}|]+\\|[^{}]+\\}|[" + JP_C + "])+";
+const JP_SEQ = new RegExp(JP_BIT + "(?: " + JP_BIT + ")*", "g");
 /** Texte surtout français qui peut contenir du japonais : {漢字|かんじ} devient du ruby (furigana selon le réglage),
-    le japonais sans annotation passe en police japonaise, le reste est laissé tel quel. Jamais d'accolade brute. */
+    le japonais passe en police japonaise, avec sa transcription dessous quand toutes les lectures sont connues ;
+    le reste est laissé tel quel. Jamais d'accolade brute. */
 export function Txt({ s }: { s: string | undefined | null }) {
   if (!s) return null;
-  return <>{rubyParts(s).map((p, i) => (p.r
-    ? <ruby key={i} lang="ja" className="vy-jpi">{p.t}<rt>{p.r}</rt></ruby>
-    : <span key={i}>{mixed(p.t, i)}</span>))}</>;
+  const out: ReactNode[] = [];
+  let last = 0;
+  for (const m of s.matchAll(JP_SEQ)) {
+    if (m.index > last) out.push(s.slice(last, m.index));
+    out.push(<span key={m.index} lang="ja" className="vy-jpi"><RubyRo text={m[0]} /></span>);
+    last = m.index + m[0].length;
+  }
+  if (last < s.length) out.push(s.slice(last));
+  return <>{out}</>;
 }
 
 /** Paragraphes (séparés par des retours à la ligne), japonais annoté compris. */
@@ -49,7 +57,7 @@ export function Say({ text, className, children, label }: { text: RubyText; clas
         const el = ref.current;
         if (el) { el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); }
       }}>
-      {children || <Ruby text={text} />}
+      {children || <><Ruby text={text} /><Ro t={text} mode="ruby" /></>}
     </button>
   );
 }

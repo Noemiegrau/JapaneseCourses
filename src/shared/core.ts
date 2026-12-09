@@ -196,7 +196,7 @@ export interface Opt { t: string; jp?: 1 }
 export interface Pair { l: string; r: string; say: string }
 interface QBase { kind: string; q: string }
 export interface QMcq extends QBase { type: "mcq"; show: Shown; say: string; sol: string; options: Opt[]; answer: number }
-export interface QPairs extends QBase { type: "pairs"; pairs: Pair[]; right: number[] }
+export interface QPairs extends QBase { type: "pairs"; /** ce qu'on associe : kana ↔ lecture, mot ↔ sens, kanji ↔ sens */ fam: "kana" | "voc" | "kj"; pairs: Pair[]; right: number[] }
 export interface QOrder extends QBase { type: "order"; fr: string; tokens: string[]; shuffled: number[]; say: string; sol: string }
 export interface QWrite extends QBase { type: "write"; hint: string; target: string; say: string; sol: string }
 export type Question = QMcq | QPairs | QOrder | QWrite;
@@ -259,7 +259,7 @@ export function buildQuiz(i: number, attempt = 0): Question[] {
       const items = uniqBy(uniqBy(shuffle(M[fam] as AnyItem[], r), right), x => x.jp).slice(0, 4);
       if (items.length < 3) return null;
       const pairs = items.map(x => ({ l: x.jp, r: right(x), say: fam === "kj" ? kanjiSay(x.jp) : x.jp }));
-      return { type: "pairs", q: "Associe les paires", pairs, right: shuffle(pairs.map((_, k) => k), r) };
+      return { type: "pairs", q: "Associe les paires", fam, pairs, right: shuffle(pairs.map((_, k) => k), r) };
     },
     "order": () => {
       const e = exs[exI++]; if (!e) return null;

@@ -5,7 +5,8 @@ import type { Place, Trip } from "../../shared/places/index.ts";
 import { rubyPlain } from "../../shared/places/index.ts";
 import type { Profile, State } from "../../shared/state.ts";
 import { PROFILES, nameOf, other } from "../../shared/state.ts";
-import { Hanko, Icon, KindIcon, Ruby, Txt } from "./bits.tsx";
+import { Hanko, Icon, KindIcon, RubyRo, Txt } from "./bits.tsx";
+import { Ro, roOf } from "../ui/Ro.tsx";
 import { REGIONS, kindOf, kmLabel, rankOf } from "./geo.ts";
 import { dateFr, Thumb } from "./place.tsx";
 import { TripMini, tripLength } from "./trip.tsx";
@@ -37,7 +38,7 @@ export function ListPage({ places, total, visited, onOpen, head }: { places: Pla
                   <button type="button" onClick={() => onOpen(p.id)}>
                     <Thumb place={p} />
                     <span className="vy-li-t">
-                      <b lang="ja"><Ruby text={p.name.jp} /></b>
+                      <b lang="ja"><RubyRo text={p.name.jp} /></b>
                       <span className="vy-li-fr">{p.name.fr}</span>
                       <small><span className="vy-dot" style={{ background: k.color }} />{k.fr} · {p.city.fr} · niveau {p.level}</small>
                     </span>
@@ -69,7 +70,7 @@ export function TripsPage({ trips, byId, visited, onOpen }: { trips: Trip[]; byI
             <button type="button" key={t.id} className="vy-tc" onClick={() => onOpen(t.id)}>
               <TripMini stops={stops} visited={visited} />
               <span className="vy-tc-b">
-                <b className="vy-tc-jp" lang="ja"><Ruby text={t.jp} /></b>
+                <b className="vy-tc-jp" lang="ja"><RubyRo text={t.jp} /></b>
                 <span className="vy-tc-fr">{t.title}</span>
                 <span className="vy-tc-in"><Txt s={t.intro} /></span>
                 <span className="vy-tc-m">
@@ -112,7 +113,7 @@ export function FrisePage({ places, visited, onOpen }: { places: Place[]; visite
         {groups.map((g, gi) => (
           <section key={gi} className="vy-era">
             <h2>
-              <span lang="ja" className="vy-era-jp"><Ruby text={g.era} /></span>
+              <span lang="ja" className="vy-era-jp"><RubyRo text={g.era} /></span>
               <span className="vy-era-fr"><Txt s={g.eraFr} /></span>
               <small>{g.items.length > 1 ? yr(g.items[0]!.story!.year) + " – " + yr(g.items[g.items.length - 1]!.story!.year) : yr(g.items[0]!.story!.year)}</small>
             </h2>
@@ -123,7 +124,7 @@ export function FrisePage({ places, visited, onOpen }: { places: Place[]; visite
                     <span className="vy-ev-y">{p.story!.when}</span>
                     <span className="vy-ev-b">
                       <b><Txt s={p.story!.title} /></b>
-                      <span><span lang="ja">{rubyPlain(p.name.jp)}</span> · {p.name.fr}</span>
+                      <span><span lang="ja">{rubyPlain(p.name.jp)}</span> · {p.name.fr}<Ro t={p.name.jp} mode="ruby" /></span>
                     </span>
                     <Thumb place={p} />
                     {visited[p.id] && <Hanko className="vy-ev-h" />}
@@ -143,9 +144,9 @@ function RankLine({ n, total }: { n: number; total: number }) {
   const { cur, next, nextAt } = rankOf(n, total);
   return (
     <span className="vy-rank">
-      {cur ? <b lang="ja"><Ruby text={cur.jp} /></b> : <b className="mut">—</b>}
+      {cur ? <b lang="ja"><RubyRo text={cur.jp} /></b> : <b className="mut">—</b>}
       <span>{cur ? cur.fr : "Pas encore de tampon"}</span>
-      {next && total > 0 && <small>{nextAt - n} lieu{nextAt - n > 1 ? "x" : ""} avant <span lang="ja">{rubyPlain(next.jp)}</span> ({next.fr.toLowerCase()})</small>}
+      {next && total > 0 && <small>{nextAt - n} lieu{nextAt - n > 1 ? "x" : ""} avant <span lang="ja">{rubyPlain(next.jp)}</span> ({roOf(next.jp, "ruby") ? <span className="vy-ro-in">{roOf(next.jp, "ruby")}, </span> : null}{next.fr.toLowerCase()})</small>}
     </span>
   );
 }
@@ -195,6 +196,7 @@ export function PassportPage({ places, state, me, onOpen }: { places: Place[]; s
                         <span lang="ja">{d ? "済" : ""}</span>
                       </span>
                       <span className="vy-st-n" lang="ja">{rubyPlain(p.name.jp)}</span>
+                      <Ro t={p.name.jp} mode="ruby" />
                       <small>{d ? dateFr(d) : p.city.fr}</small>
                       {o && <span className={"av s " + other(who)} title={nameOf(state, other(who)) + " y est allé·e"}>{nameOf(state, other(who)).slice(0, 1)}</span>}
                     </button>

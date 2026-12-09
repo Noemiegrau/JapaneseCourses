@@ -79,7 +79,19 @@ describe("GET /api", () => {
   it("/api/audio liste les sons présents (huit chiffres hexadécimaux .m4a seulement)", async () => {
     fs.writeFileSync(path.join(root, "audio", "pasunid.m4a"), "x");
     const r = await call("GET", "/api/audio");
-    expect(JSON.parse(r.body)).toEqual({ ids: ["0123abcd"] });
+    expect(JSON.parse(r.body)).toEqual({ ids: ["0123abcd"], rev: expect.stringMatching(/^[0-9a-z]+$/) });
+  });
+
+  it("la révision des sons change quand un son est refait (elle sert à contourner le cache des appareils)", async () => {
+    const { listAudio } = await import("../../src/server/sons.ts");
+    const dir = path.join(root, "audio");
+    const avant = listAudio(dir);
+    expect(listAudio(dir)).toEqual(avant);
+    fs.writeFileSync(path.join(dir, "0123abcd.m4a"), "un autre contenu, plus long");
+    const apres = listAudio(dir);
+    expect(apres.ids).toEqual(avant.ids);
+    expect(apres.rev).not.toBe(avant.rev);
+    expect(listAudio(path.join(root, "pas-de-dossier"))).toEqual({ ids: [], rev: expect.any(String) });
   });
 
   it("une route d'API inconnue renvoie 404 en JSON", async () => {

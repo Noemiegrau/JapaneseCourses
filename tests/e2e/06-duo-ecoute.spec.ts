@@ -170,7 +170,7 @@ test.describe("Écoute", () => {
     await vitesse.getByRole("button", { name: "Lent" }).click();
     await expect(vitesse.getByRole("button", { name: "Lent" })).toHaveAttribute("aria-pressed", "true");
     await page.getByRole("button", { name: "Lecture" }).click();
-    await expect.poll(async () => (await lectures()).filter(l => /\/audio\/[0-9a-f]{8}\.m4a$/.test(l.src) || /^blob:/.test(l.src)).map(l => l.rate)).toContain(0.72);
+    await expect.poll(async () => (await lectures()).filter(l => /\/audio\/[0-9a-f]{8}\.m4a(\?v=[0-9a-z]+)?$/.test(l.src) || /^blob:/.test(l.src)).map(l => l.rate)).toContain(0.72);
     await page.getByRole("button", { name: "Pause" }).click();
     /* le réglage est commun avec « Nous » et gardé sur l'appareil */
     await ouvrir(page, "/nous");

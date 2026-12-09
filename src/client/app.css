@@ -613,3 +613,36 @@ a.row:active, button.row:active { background: var(--surface2); }
 .escale .hk { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: 2.5px solid var(--stamp); color: var(--stamp); background: rgb(255 255 255 / .92); font: 700 20px var(--fj); transform: rotate(-10deg); }
 .escale:active { transform: scale(.985); }
 @media (hover: hover) { .escale { transition: transform .2s; } .escale:hover img { transform: scale(1.03); } .escale img { transition: transform .5s; } }
+
+/* ---------- transcription en lettres latines sous le japonais (ui/Ro.tsx) ----------
+   .ro : la transcription ; .jr : mot japonais dans une phrase, transcription pendue dessous (le mot reste sur la ligne).
+   Réglage « Lettres latines sous le japonais » éteint : data-ro="off" sur <html>, tout disparaît. */
+.ro { display: block; font: 500 13px/1.25 var(--f); letter-spacing: .01em; color: var(--mut); font-style: normal; text-transform: none; white-space: normal; overflow-wrap: anywhere; }
+.jr { display: inline-flex; flex-direction: column; align-items: center; text-align: center; vertical-align: baseline; max-width: 100%; }
+:root[data-ro=off] .ro { display: none; }
+:root[data-ro=off] .jr { display: inline; }
+.jp .ro { font-size: 12px; line-height: 1.2; color: color-mix(in srgb, var(--ink) 64%, transparent); }
+.prose .jp.jr { margin-bottom: 2px; }
+.wd .w .ro { font-size: 14px; margin-top: 1px; }
+.wd .e .ro { margin: 1px 0 3px; }
+.kjc .rd .jp.jr { padding: 4px 9px 3px; }
+.lrow span.ro { font-size: 13px; margin-top: 1px; }
+.fc .g + .ro { font-size: clamp(17px, 5.2vw, 23px); margin-top: -2px; }
+.fc .a2 .ro { font-size: 14px; margin-top: 2px; }
+.fc .ex .jp.jr { display: inline-flex; }
+.qp .g .ro { font-size: clamp(17px, 5vw, 22px); margin-top: 6px; }
+.opt .ro { font-size: 13px; margin-top: 3px; font-weight: 500; }
+.opts.g2 .opt[lang=ja] .ro { font-size: 14px; margin-top: 7px; }
+.opt.good .ro, .opt.bad .ro, .pr.ok .ro { color: inherit; opacity: .8; }
+.pr .ro { font-size: 12.5px; margin-top: 2px; }
+.tile .ro { font-size: 12px; margin-top: 1px; }
+.fb .m small .ro { font-size: 13px; color: color-mix(in srgb, var(--ink) 66%, transparent); }
+.fb .m small .jr { vertical-align: top; }
+.draw .g + .ro { font-size: clamp(18px, 5.4vw, 24px); color: color-mix(in srgb, var(--ink) 62%, transparent); margin-top: -4px; }
+.draw .sub + .ro { font-size: 15px; color: color-mix(in srgb, var(--ink) 62%, transparent); margin-top: -4px; }
+.phr li .ro { font-size: 13.5px; margin: 0 0 2px; }
+.phr.hide li:not(.on) .ro { filter: blur(7px); opacity: .55; }
+.escale .t b .ro { font: 500 13.5px/1.25 var(--f); color: inherit; opacity: .9; margin: -1px 0 2px; }
+.jpx .ro { font-size: 12px; line-height: 1.2; }
+.hero .ttl .ro { font: 600 12.5px/1.2 var(--f); }
+.h2 .ro { font: 600 13px/1.2 var(--f); }

@@ -2,8 +2,7 @@
 import { useEffect, useRef } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import type { Place, PlaceKind } from "../../shared/places/index.ts";
-import { rubyPlain } from "../../shared/places/index.ts";
-import { Hanko, Icon, KindIcon } from "./bits.tsx";
+import { Hanko, Icon, KindIcon, RubyRo } from "./bits.tsx";
 import { KINDS, KIND_ORDER, LEVELS, filterCount } from "./geo.ts";
 import type { Filters } from "./geo.ts";
 import { Thumb } from "./place.tsx";
@@ -40,7 +39,7 @@ export function Results({ list, visited, onPick }: { list: Place[]; visited: Rec
         <li key={p.id} role="option" aria-selected={false}>
           <button type="button" onClick={() => onPick(p.id)}>
             <Thumb place={p} />
-            <span className="vy-res-t"><b lang="ja">{rubyPlain(p.name.jp)}</b><span>{p.name.fr} · {p.city.fr}</span></span>
+            <span className="vy-res-t"><b lang="ja"><RubyRo plain text={p.name.jp} /></b><span>{p.name.fr} · {p.city.fr}</span></span>
             {visited[p.id] && <Hanko />}
           </button>
         </li>

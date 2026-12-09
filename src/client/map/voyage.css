@@ -277,7 +277,7 @@ html.vy-lock, html.vy-lock body { overflow: hidden; overscroll-behavior: none; }
 
 /* japonais au milieu du français */
 .vy-jpi { font-family: var(--fj); }
-ruby.vy-jpi rt { font-size: .5em; }
+.vy-jpi rt { font-size: .5em; }
 
 /* ---------- vignettes, tampons ---------- */
 .vy-thumb { display: grid; place-items: center; overflow: hidden; width: 64px; height: 64px; border-radius: 14px; flex: none; background: color-mix(in srgb, var(--k) 16%, var(--surface2)); color: var(--k); }
@@ -356,6 +356,24 @@ ruby.vy-jpi rt { font-size: .5em; }
 @keyframes vy-said { 0% { background: color-mix(in srgb, var(--lec) 28%, transparent); } 100% { background: transparent; } }
 .vy-root rt, .vy-viewer rt { font-size: .42em; font-weight: 600; color: var(--mut); letter-spacing: .02em; }
 .vy-nofuri rt { display: none; }
+/* la transcription en lettres latines (ui/Ro.tsx) : sous le japonais, de la couleur du texte (elle doit rester lisible
+   sur un panneau bleu ou une enseigne noire) ; elle suit le réglage « furigana » de la fiche */
+.vy-jr { display: inline-flex; flex-direction: column; align-items: flex-start; vertical-align: baseline; max-width: 100%; }
+.vy-say .ro, .vy-jr .ro { font: 500 12.5px/1.25 var(--f); letter-spacing: 0; color: inherit; opacity: .7; text-shadow: none; white-space: normal; }
+.vy-nofuri .ro { display: none; }
+.vy-nofuri .vy-jr, :root[data-ro=off] .vy-jr { display: inline; }
+.vy-pl-jp .ro { font-size: 15.5px; font-weight: 600; margin-top: -1px; }
+.vy-ln-jp .ro { font-size: 13.5px; margin: -2px 0 2px; }
+.vy-w-jp .ro { font-size: 11.5px; margin-top: -2px; }
+.vy-jpi .vy-jr { align-items: center; text-align: center; }
+.vy-jpi .ro { font-size: .72em; }
+.vy-rd-type .ro { font-size: 9.5px; text-transform: none; font-weight: 600; }
+.vy-trip-hd h1 .ro, .vy-trip h1 .ro { font-size: 15px; font-weight: 600; }
+/* sous un texte centré (omikuji, enseigne), la transcription se centre aussi */
+.t-omikuji .vy-ln-jp, .t-enseigne .vy-ln-jp { text-align: center; }
+.vy-ev-b .ro { font-size: 11.5px; color: var(--mut); }
+.vy-st .ro { font-size: 10.5px; line-height: 1.15; color: var(--mut); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: -3px; }
+.vy-nofuri .vy-ro-in, :root[data-ro=off] .vy-ro-in { display: none; }
 .vy-pl-fr { font: 750 19px/1.25 var(--fd); margin-top: 2px; }
 .vy-pl-loc { font-size: 14.5px; margin-top: 4px; }
 .vy-pl-loc rt { font-size: 9px; }

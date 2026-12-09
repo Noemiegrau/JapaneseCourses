@@ -81,7 +81,7 @@ export function surveiller(page: Page, s: Surveillance): void {
     if ((r.resourceType() === "media" || /^blob:/.test(r.url())) && /abort|cancel|annul/i.test(err)) return;
     /* lectures de l'API interrompues par un rechargement ou une fermeture de page (dont le flux d'événements,
        toujours ouvert) : le navigateur les annule, ce n'est pas une panne */
-    if (r.method() === "GET" && /\/api\/(flux|info|audio|etat)$|\/(audio|photos)\/[^/]+\.(m4a|jpe?g|png|webp)$/.test(r.url()) && /abort|cancel|annul/i.test(err)) return;
+    if (r.method() === "GET" && /\/api\/(flux|info|audio|etat)$|\/(audio|photos)\/[^/]+\.(m4a|jpe?g|png|webp)(\?[^/]*)?$/.test(r.url()) && /abort|cancel|annul/i.test(err)) return;
     noter("requête en échec : " + r.method() + " " + r.url() + " (" + err + ")");
   });
   page.on("response", r => {

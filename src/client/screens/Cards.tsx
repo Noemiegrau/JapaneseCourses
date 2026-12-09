@@ -9,6 +9,7 @@ import { useTitle, useToday } from "../util.ts";
 import { Icon } from "../ui/Icon.tsx";
 import { Seg } from "../ui/Seg.tsx";
 import { WhoButton } from "../ui/Flow.tsx";
+import { Ro } from "../ui/Ro.tsx";
 
 let lastTab: CardType = "kana";
 
@@ -68,7 +69,8 @@ export function Cards() {
                 const ki = c.t === "kanji" ? kanjiInfo(c.f) : null;
                 return (
                   <button key={c.id} type="button" className="lrow" data-say={cardSay(c)}>
-                    <span lang="ja">{c.f}{ki ? <> <small className="mut">{ki.readings.map(r => r.disp).join("・")}</small></> : null}</span>
+                    <span lang="ja">{c.f}{ki ? <> <small className="mut">{ki.readings.map(r => r.disp).join("・")}</small></> : null}
+                      <Ro t={ki ? ki.readings.map(r => r.disp).join("・") : c.f} /></span>
                     <span>{ki ? ki.fr : c.b}</span>
                   </button>
                 );

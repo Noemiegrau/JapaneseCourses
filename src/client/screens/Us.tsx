@@ -163,6 +163,11 @@ export function Us() {
             options={[{ value: "auto", label: "Auto" }, { value: "light", label: "Clair" }, { value: "dark", label: "Sombre" }]} />
         </div>
         <div className="row">
+          <span>Lettres latines sous le japonais</span>
+          <Seg label="Lettres latines sous le japonais" value={prefs.romaji ? "1" : "0"} onChange={v => set({ romaji: v === "1" })}
+            options={[{ value: "1", label: "Oui" }, { value: "0", label: "Non" }]} />
+        </div>
+        <div className="row">
           <span>Vitesse de la voix</span>
           <Seg label="Vitesse de la voix" value={prefs.slow ? "1" : "0"} onChange={v => set({ slow: v === "1" })}
             options={[{ value: "0", label: "Normale" }, { value: "1", label: "Lente" }]} />

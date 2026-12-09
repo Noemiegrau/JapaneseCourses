@@ -10,12 +10,13 @@ import { store, useStore } from "../store.ts";
 import { Avatar } from "../ui/Avatar.tsx";
 import { Fin, Flow } from "../ui/Flow.tsx";
 import { Icon } from "../ui/Icon.tsx";
-import { Prose } from "../ui/Jp.tsx";
+import { Prose, mix } from "../ui/Jp.tsx";
 import { Seg } from "../ui/Seg.tsx";
 import { Sheet, useKeys } from "../ui/Sheet.tsx";
 import { Timer, useTimer } from "../ui/Timer.tsx";
 import type { TimerApi } from "../ui/Timer.tsx";
 import { toast } from "../ui/toast.tsx";
+import { Ro } from "../ui/Ro.tsx";
 
 type Kind = "kana" | "mots" | "kanji" | "fr";
 const NAMES: Record<Kind, string> = { kana: "Kana", mots: "Mots", kanji: "Kanji", fr: "Français → 日本語" };
@@ -61,7 +62,10 @@ function DrawSheet({ pools, avail, onClose }: { pools: Record<Kind, Draw[]>; ava
           {cur ? (
             <>
               {cur.text ? <div className="g tx">{cur.text}</div> : <div className={"g" + (n <= 2 ? " one" : "")} lang="ja">{cur.jp}</div>}
+              {/* un mot tiré se lit aussi en lettres latines ; pas un kana : sa lecture est la réponse */}
+              {d.src === "mots" ? <Ro t={cur.jp} /> : null}
               <div className={"sub" + (d.open ? "" : " hid")} lang={d.open && cur.subJp ? "ja" : undefined}>{d.open ? cur.sub : "Touche pour voir la réponse"}</div>
+              {d.open && cur.subJp ? <Ro t={cur.sub} /> : d.open && d.src === "kanji" ? <Ro t={cur.sub.split(" · ")[1]} /> : null}
             </>
           ) : null}
         </div>
@@ -125,7 +129,7 @@ export function Duo({ day }: { day: number }) {
       {day >= 7 ? (
         <div className="card">
           <h3><Icon name="timer" />Échauffement · 5 min</h3>
-          <p className="mut" style={{ fontSize: 15 }}>Reprenez l'activité du jour {day - 6} (« {D[day - 7]!.t} ») en version courte, 3 tours de suite. Même contenu, de plus en plus vite.</p>
+          <p className="mut" style={{ fontSize: 15 }}>Reprenez l'activité du jour {day - 6} (« {mix(D[day - 7]!.t)} ») en version courte, 3 tours de suite. Même contenu, de plus en plus vite.</p>
           <div id="warm"><Timer timer={warm} /></div>
           <details className="more"><summary><Icon name="right" />Revoir la consigne du jour {day - 6}</summary><Prose text={D[day - 7]!.d} /></details>
         </div>

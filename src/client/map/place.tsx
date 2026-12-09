@@ -5,7 +5,7 @@ import type { Place } from "../../shared/places/index.ts";
 import { rubyPlain } from "../../shared/places/index.ts";
 import type { Profile, State } from "../../shared/state.ts";
 import { nameOf, other } from "../../shared/state.ts";
-import { Hanko, Icon, KindIcon, Ruby, Say, Txt, paras, photoUrl } from "./bits.tsx";
+import { Hanko, Icon, KindIcon, RubyRo, Say, Txt, paras, photoUrl } from "./bits.tsx";
 import { LEVELS, kindOf, kmLabel } from "./geo.ts";
 import { Carousel, Viewer } from "./photos.tsx";
 import { setReadPrefs, useReadPrefs } from "./prefs.ts";
@@ -24,7 +24,7 @@ export function ReadBar({ title }: { title?: string }) {
     <div className="vy-rbar">
       {title && <span className="vy-rbar-t" lang="ja">{title}</span>}
       <div className="vy-rbar-b" role="group" aria-label="Réglages de lecture">
-        <button type="button" aria-pressed={rp.furi} onClick={() => setReadPrefs({ furi: !rp.furi })} title="Afficher la lecture des kanji">
+        <button type="button" aria-pressed={rp.furi} onClick={() => setReadPrefs({ furi: !rp.furi })} title="Afficher la lecture : furigana au-dessus des kanji, lettres latines dessous">
           <span lang="ja"><ruby>振<rt>ふ</rt></ruby>り<ruby>仮名<rt>がな</rt></ruby></span><span className="sr">Furigana</span>
         </button>
         <button type="button" aria-pressed={rp.trad} onClick={() => setReadPrefs({ trad: !rp.trad })} title="Montrer toutes les traductions">
@@ -56,7 +56,7 @@ export function PlaceBody({ place, who, state, next, onNext }: { place: Place; w
         <h1 className="vy-pl-jp"><Say text={place.name.jp} label={"Écouter : " + rubyPlain(place.name.jp)} /></h1>
         <p className="vy-pl-fr">{place.name.fr}</p>
         <p className="vy-pl-loc">
-          <span lang="ja"><Ruby text={place.city.jp} /></span><span className="mut"> · </span><span lang="ja"><Ruby text={place.pref} /></span>
+          <span lang="ja"><RubyRo text={place.city.jp} /></span><span className="mut"> · </span><span lang="ja"><RubyRo text={place.pref} /></span>
           <span className="mut"> — {place.city.fr}</span>
         </p>
       </header>
@@ -102,7 +102,7 @@ export function PlaceBody({ place, who, state, next, onNext }: { place: Place; w
             <button type="button" className="vy-nextc" onClick={() => onNext(next.place.id)}>
               <Thumb place={next.place} />
               <span className="vy-nextc-t">
-                <b lang="ja">{rubyPlain(next.place.name.jp)}</b>
+                <b lang="ja"><RubyRo plain text={next.place.name.jp} /></b>
                 <span>{next.place.name.fr}</span>
                 <small>{kmLabel(next.dist)} à vol d'oiseau</small>
               </span>

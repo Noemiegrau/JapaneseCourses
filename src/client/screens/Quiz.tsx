@@ -17,20 +17,24 @@ import { Icon } from "../ui/Icon.tsx";
 import { Pad } from "../ui/Pad.tsx";
 import type { PadHandle } from "../ui/Pad.tsx";
 import { useKeys } from "../ui/Sheet.tsx";
+import { Ro, roOf } from "../ui/Ro.tsx";
 
-/** Texte de solution : les passages en japonais sont balisés lang="ja". */
-function Sol({ text }: { text: string }) {
+/** Texte de solution : les passages en japonais sont balisés lang="ja", avec leur transcription dessous (ro). */
+function Sol({ text, ro }: { text: string; ro: boolean }) {
   const out: ReactNode[] = [];
   const re = /[\u3040-\u30ff\u4e00-\u9fff][\u3040-\u30ff\u4e00-\u9fff\u3000-\u303f\uff00-\uffef ]*/g;
   let last = 0, m: RegExpExecArray | null, n = 0;
   while ((m = re.exec(text))) {
     if (m.index > last) out.push(text.slice(last, m.index));
-    out.push(<span key={n++} lang="ja">{m[0]}</span>);
+    out.push(ro && roOf(m[0]) ? <span key={n++} lang="ja" className="jr">{m[0]}<Ro t={m[0]} /></span> : <span key={n++} lang="ja">{m[0]}</span>);
     last = m.index + m[0].length;
   }
   if (last < text.length) out.push(text.slice(last));
   return <>{out.map((x, k) => <Fragment key={k}>{x}</Fragment>)}</>;
 }
+
+/* questions où la lecture du kana est ce qu'il faut trouver : pas de transcription */
+const KANA_Q = /^(kana-r|kana-l|r-kana)$/;
 
 interface Fb { ok: boolean; msg: ReactNode }
 /** État propre à la question affichée (remis à zéro à chaque question). */
@@ -97,7 +101,7 @@ export function Quiz({ day }: { day: number }) {
     if (lock) return;
     setS({ ...s, picked: k });
     void Snd.play(q.say);
-    feedback(k === q.answer, <Sol text={q.sol} />);
+    feedback(k === q.answer, <Sol text={q.sol} ro={!KANA_Q.test(q.kind)} />);
   };
 
   const pickPair = (q: QPairs, side: "l" | "r", k: number) => {
@@ -121,7 +125,7 @@ export function Quiz({ day }: { day: number }) {
     if (lock) return;
     const ok = s.tiles.map(k => q.tokens[k]).join(" ") === q.tokens.join(" ");
     void Snd.play(q.say);
-    feedback(ok, <span lang="ja">{q.sol}</span>);
+    feedback(ok, <><span lang="ja">{q.sol}</span><Ro t={q.sol} /></>);
   };
   const reveal = (q: QWrite) => {
     if (lock || s.seen) return;
@@ -168,17 +172,18 @@ export function Quiz({ day }: { day: number }) {
   let body: ReactNode, foot: ReactNode = null, phase = "q";
   if (x.type === "mcq") {
     const sh = x.show, long = x.options.some(o => Array.from(o.t).length > (o.jp ? 3 : 5));
+    const roq = !KANA_Q.test(x.kind);   // question de kana : la lecture est la réponse, on ne la montre pas
     body = (
       <>
         <div className="qp">
           {sh.audio ? <button type="button" className="lis" data-say={sh.audio} aria-label="Réécouter"><Icon name="spk" /></button>
-            : sh.jp ? <div className={"g" + (sh.big ? " big" : "")} lang="ja">{sh.jp}</div>
+            : sh.jp ? <div className={"g" + (sh.big ? " big" : "")} lang="ja">{sh.jp}{roq ? <Ro t={sh.jp} /> : null}</div>
               : <div className={"g tx" + (sh.big ? " big" : "")}>{sh.text}</div>}
         </div>
         <div className={"opts" + (long ? "" : " g2")}>
           {x.options.map((o, k) => {
             const cls = s.picked == null ? "" : k === x.answer ? " good" : k === s.picked ? " bad" : " dim";
-            return <button key={k} type="button" className={"opt" + cls} lang={o.jp ? "ja" : undefined} disabled={s.picked != null} onClick={() => pickOpt(x, k)}>{o.t}</button>;
+            return <button key={k} type="button" className={"opt" + cls} lang={o.jp ? "ja" : undefined} disabled={s.picked != null} onClick={() => pickOpt(x, k)}>{o.t}{o.jp && roq ? <Ro t={o.t} /> : null}</button>;
           })}
         </div>
       </>
@@ -189,10 +194,12 @@ export function Quiz({ day }: { day: number }) {
       if (s.bad && s.bad[side] === k) return " bad";
       return s[side] === k ? " sel" : "";
     };
+    /* paires kana ↔ lecture : la lecture est ce qu'il faut trouver, on ne l'écrit pas sous le kana */
+    const kanaPairs = x.fam === "kana";
     body = (
       <div className="pairs">
         <div className="col">
-          {x.pairs.map((p, k) => <button key={k} type="button" className={"pr" + cls("l", k)} lang="ja" disabled={s.done.includes(k)} onClick={() => pickPair(x, "l", k)}>{p.l}</button>)}
+          {x.pairs.map((p, k) => <button key={k} type="button" className={"pr" + cls("l", k)} lang="ja" disabled={s.done.includes(k)} onClick={() => pickPair(x, "l", k)}>{p.l}{kanaPairs ? null : <Ro t={p.l} />}</button>)}
         </div>
         <div className="col">
           {x.right.map(k => <button key={k} type="button" className={"pr" + cls("r", k)} disabled={s.done.includes(k)} onClick={() => pickPair(x, "r", k)}>{x.pairs[k]!.r}</button>)}
@@ -204,12 +211,12 @@ export function Quiz({ day }: { day: number }) {
       <>
         <div className="qp" style={{ minHeight: 96 }}><div className="g tx">{x.fr}</div></div>
         <div className="ans" id="ans" lang="ja">
-          {s.tiles.map(k => <button key={k} type="button" className="tile" lang="ja" onClick={() => { if (!lock) setS({ ...s, tiles: s.tiles.filter(v => v !== k) }); }}>{x.tokens[k]}</button>)}
+          {s.tiles.map(k => <button key={k} type="button" className="tile" lang="ja" onClick={() => { if (!lock) setS({ ...s, tiles: s.tiles.filter(v => v !== k) }); }}>{x.tokens[k]}<Ro t={x.tokens[k]} mode="part" /></button>)}
         </div>
         <div className="bank">
           {x.shuffled.map(k => {
             const used = s.tiles.includes(k);
-            return <button key={k} type="button" className={"tile" + (used ? " used" : "")} lang="ja" onClick={() => { if (!lock && !used) setS({ ...s, tiles: [...s.tiles, k] }); }}>{x.tokens[k]}</button>;
+            return <button key={k} type="button" className={"tile" + (used ? " used" : "")} lang="ja" onClick={() => { if (!lock && !used) setS({ ...s, tiles: [...s.tiles, k] }); }}>{x.tokens[k]}<Ro t={x.tokens[k]} mode="part" /></button>;
           })}
         </div>
       </>

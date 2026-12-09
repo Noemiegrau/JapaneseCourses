@@ -23,8 +23,10 @@ run("npx", ["vite", "build"], { env: { ...process.env, PAGES_BASE: BASE, VITE_ST
 
 /* sons et photos : servis tels quels, à côté de l'interface */
 for (const dir of ["audio", "photos"]) fs.cpSync(path.join(ROOT, dir), path.join(OUT, dir), { recursive: true, filter: f => !path.basename(f).startsWith(".") });
-const ids = fs.readdirSync(path.join(OUT, "audio")).filter(f => /^[0-9a-f]{8}\.m4a$/.test(f)).map(f => f.slice(0, 8));
-fs.writeFileSync(path.join(OUT, "audio", "index.json"), JSON.stringify({ ids }));
+/* la liste des sons et leur révision (calculée sur le dossier d'origine : elle ne change que si un son est refait) */
+const { listAudio } = await import(path.join(ROOT, "src/server/sons.ts"));
+const sons = listAudio(path.join(ROOT, "audio"));
+fs.writeFileSync(path.join(OUT, "audio", "index.json"), JSON.stringify(sons));
 /* une adresse d'écran ouverte directement (…/voyage/lieu/aso) n'existe pas comme fichier : GitHub sert alors 404.html */
 fs.copyFileSync(path.join(OUT, "index.html"), path.join(OUT, "404.html"));
 /* pas de transformation par Jekyll */
@@ -32,7 +34,7 @@ fs.writeFileSync(path.join(OUT, ".nojekyll"), "");
 let bytes = 0, files = 0;
 const walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else { files++; bytes += fs.statSync(p).size; } } };
 walk(OUT);
-console.log("\ndist-pages/ prêt : " + files + " fichiers, " + (bytes / 1048576).toFixed(0) + " Mo, " + ids.length + " sons.");
+console.log("\ndist-pages/ prêt : " + files + " fichiers, " + (bytes / 1048576).toFixed(0) + " Mo, " + sons.ids.length + " sons.");
 
 if (args.includes("--envoyer")) {
   const git = (a, opt = {}) => execFileSync("git", a, { encoding: "utf8", ...opt }).trim();

@@ -17,7 +17,7 @@ import { PLACES, PLACE_BY_ID, TRIPS, rubyPlain } from "../../shared/places/index
 import type { Place } from "../../shared/places/index.ts";
 import { today } from "../../shared/core.ts";
 import { useStore } from "../store.ts";
-import { Hanko, Icon, Ruby } from "./bits.tsx";
+import { Hanko, Icon, RubyRo } from "./bits.tsx";
 import { JAPAN, NO_FILTERS, REGIONS, applyFilters, dailyPick, kindOf, km, nearest, search } from "./geo.ts";
 import type { BoundsTuple, Filters } from "./geo.ts";
 import { VoyageMap } from "./mapview.ts";
@@ -356,7 +356,7 @@ export default function Voyage() {
             <Thumb place={escale} />
             <span className="vy-escale-t">
               <small><Icon name="sparkle" />Escale du jour</small>
-              <b lang="ja"><Ruby text={escale.name.jp} /></b>
+              <b lang="ja"><RubyRo text={escale.name.jp} /></b>
               <span>{escale.name.fr} · {escale.city.fr}</span>
             </span>
             {visited[escale.id] ? <Hanko /> : <Icon name="right" />}

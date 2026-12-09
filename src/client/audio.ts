@@ -74,9 +74,12 @@ function unlock(): void {
   }
 }
 
+/* révision des sons : ajoutée à leur adresse, pour qu'un son refait remplace l'ancien gardé en cache par l'appareil.
+   Le serveur donne la sienne avec la liste ; d'ici là, une valeur fixe (à augmenter quand des sons sont refaits). */
+let rev = "2";
 const urlOf = (key: string): string | null => {
   const id = audioId(key);
-  const u = asset("audio/" + id + ".m4a");
+  const u = asset("audio/" + id + ".m4a") + "?v=" + rev;
   if (ids === null) return http ? u : null;    // liste pas encore arrivée : on tente quand même
   return ids.has(id) ? u : null;
 };
@@ -231,6 +234,8 @@ export function loadAudioIds(): void {
     .then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
     .then((j: unknown) => {
       const list = j && typeof j === "object" && Array.isArray((j as { ids?: unknown }).ids) ? (j as { ids: unknown[] }).ids : [];
+      const v = (j as { rev?: unknown } | null)?.rev;
+      if (typeof v === "string" && /^[0-9a-z]{1,16}$/.test(v)) rev = v;
       ids = new Set(list.filter((x): x is string => typeof x === "string" && /^[0-9a-f]{8}$/.test(x)));
       idListeners.forEach(l => l());
     })

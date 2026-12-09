@@ -3,7 +3,7 @@
    Chaque ligne : le japonais en grand (se prononce au toucher), la traduction cachée jusqu'à ce qu'on touche la ligne. */
 import { useState } from "react";
 import type { Line, Reading, ReadingType, Ruby as RubyText, Story } from "../../shared/places/index.ts";
-import { Icon, Ruby, Say, Txt, paras } from "./bits.tsx";
+import { Icon, RubyRo, Say, Txt, paras } from "./bits.tsx";
 
 export const READING_TYPES: Record<ReadingType, { fr: string; jp: RubyText }> = {
   panneau: { fr: "Panneau", jp: "{案内板|あんないばん}" },
@@ -66,7 +66,7 @@ export function ReadingCard({ r, trad, photoCount, onPhoto }: { r: Reading; trad
   return (
     <article className={"vy-rd t-" + r.type}>
       <header className="vy-rd-hd">
-        <span className="vy-rd-type"><span lang="ja"><Ruby text={t.jp} /></span>{t.fr}</span>
+        <span className="vy-rd-type"><span lang="ja"><RubyRo text={t.jp} /></span>{t.fr}</span>
         <h3><Txt s={r.title} /></h3>
         {r.context && <p><Txt s={r.context} /></p>}
       </header>
@@ -101,7 +101,7 @@ export function StoryBlock({ s, trad }: { s: Story; trad: boolean }) {
   return (
     <article className="vy-story">
       <div className="vy-story-era">
-        <span lang="ja" className="vy-story-jp"><Ruby text={s.era} /></span>
+        <span lang="ja" className="vy-story-jp"><RubyRo text={s.era} /></span>
         <span><Txt s={s.eraFr} /></span>
         <b>{s.when}</b>
       </div>

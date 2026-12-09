@@ -14,6 +14,7 @@ import { WhoButton, askStamp, stepsOf, useBack } from "../ui/Flow.tsx";
 import type { StepInfo } from "../ui/Flow.tsx";
 import { openSheet } from "../ui/Sheet.tsx";
 import { asset } from "../env.ts";
+import { mix } from "../ui/Jp.tsx";
 
 const Escale = lazy(() => import("../map/Escale.tsx"));
 
@@ -77,7 +78,7 @@ export function Day({ day, home = false }: { day?: number; home?: boolean }) {
             ? <p className="eyebrow">{cap(dateFr(td))}</p>
             : <a className="back" href={asset("parcours")} onClick={e => { e.preventDefault(); back("/parcours"); }}><Icon name="left" />Parcours</a>}
           <h1>Jour {i + 1}<small>/ 90</small></h1>
-          <p className="ttl">{x.t}</p>
+          <p className="ttl">{mix(x.t)}</p>
           <p className="eyebrow" style={{ marginTop: 5 }}>Semaine {w + 1} · {WK[w]}</p>
         </div>
         <WhoButton sync />

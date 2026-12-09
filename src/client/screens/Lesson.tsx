@@ -9,10 +9,11 @@ import { plural, sleep } from "../util.ts";
 import { Avatar } from "../ui/Avatar.tsx";
 import { Fin, Flow } from "../ui/Flow.tsx";
 import { Icon } from "../ui/Icon.tsx";
-import { Jp, Prose } from "../ui/Jp.tsx";
+import { Jp, Prose, mix } from "../ui/Jp.tsx";
 import { Pad } from "../ui/Pad.tsx";
 import type { PadHandle } from "../ui/Pad.tsx";
 import { closeSheet, openSheet, useKeys } from "../ui/Sheet.tsx";
+import { Ro } from "../ui/Ro.tsx";
 
 /* ---------- écrire de mémoire ---------- */
 interface WItem { target: string; hint: string; say: string; kanji?: boolean }
@@ -57,7 +58,7 @@ function PointPage({ i }: { i: number }) {
   return (
     <div>
       <p className="qq">Le point du jour</p>
-      <h2 className="h2">{x.t}</h2>
+      <h2 className="h2">{mix(x.t)}</h2>
       <div className="note"><Avatar who={prof} /><span><b>{nameOf(state, prof)} est prof du jour.</b> Lis la leçon, puis explique-la à {nameOf(state, other(prof))} sans regarder l'écran.</span></div>
       <Prose text={x.n} />
       <p className="mut" style={{ fontSize: 13.5, marginTop: 16 }}>Touche les mots surlignés pour les entendre.</p>
@@ -144,8 +145,8 @@ function WordsPage({ voc }: { voc: { jp: string; fr: string }[] }) {
           const e = exOf(v), ek = e ? sayKey(e[0]) : null;
           return (
             <li key={n} ref={el => { rows.current[n] = el; }} className="wd" role="button" tabIndex={0} data-say={sayKey(v.jp) || ""}>
-              <span className="w" lang="ja">{v.jp}</span><span className="f">{v.fr}</span><span className="ib sp"><Icon name="spk" /></span>
-              {e && ek ? <span className="e" data-say={ek}><span lang="ja">{e[0]}</span>{e[1]}</span> : null}
+              <span className="w" lang="ja">{v.jp}<Ro t={v.jp} /></span><span className="f">{v.fr}</span><span className="ib sp"><Icon name="spk" /></span>
+              {e && ek ? <span className="e" data-say={ek}><span lang="ja">{e[0]}</span><Ro t={e[0]} />{e[1]}</span> : null}
             </li>
           );
         })}

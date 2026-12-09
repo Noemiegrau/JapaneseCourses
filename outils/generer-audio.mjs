@@ -4,10 +4,13 @@
    Usage :  node outils/generer-audio.mjs            (ne refait que ce qui manque)
             node outils/generer-audio.mjs --force    (refait tout, par ex. après avoir installé une meilleure voix)
             node outils/generer-audio.mjs --voix "Kyoko (Premium)"
+            node outils/generer-audio.mjs --sons-isoles   (refait seulement les kana isolés)
 
    Pourquoi des fichiers plutôt que la synthèse vocale du navigateur :
-   - un kana isolé ne dure que ~90 ms en synthèse directe et le début est mangé sur iPhone ; ici chaque son
-     court est allongé (あ → あー), précédé et suivi de silence, et remis au même volume que les autres ;
+   - le début d'un son très court est mangé sur iPhone : ici chaque son est précédé et suivi de silence, et remis
+     au même volume que les autres ;
+   - un kana isolé garde sa durée naturelle (か ≈ 190 ms). Seules les voyelles seules, que la voix expédie en
+     110 ms, sont tenues un peu plus (≈ 170 ms) : assez pour être entendues, trop peu pour sonner « aa » ;
    - へ seul est lu « e » par la voix : on force « he » ; la particule へ est forcée en « e » ;
    - le son est identique sur tous les appareils et ne dépend pas de la voix installée sur le téléphone.
 
@@ -31,6 +34,7 @@ const FORCE = args.includes("--force");
 const argOf = n => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
 const JOBS = +(argOf("--jobs") || Math.max(2, Math.min(8, os.cpus().length - 2)));
 const ONLY = argOf("--seulement");           // pour tester : ne traite que les clés contenant ce texte
+const MORAS = args.includes("--sons-isoles"); // refait seulement les kana isolés (あ, か, きゃ…)
 const SR = 22050;
 
 /* ---------- choix de la voix ---------- */
@@ -52,11 +56,13 @@ const PART = /(?<=[ぁ-ゖァ-ヺー一-鿿])は(?=[\s、。？！?!]|$)/g;   //
 const SPEECH = new Map();
 /* la lecture tout en kana des mêmes textes : solution de secours quand la voix reste muette sur un mot */
 const KANA = new Map();
+/* Durée d'un son isolé : en dessous de MORA_MIN de voix, on prend la version tenue (あー) et on n'en garde que
+   MORA_HOLD, fondu compris. Une voyelle brève reste brève : あー entier s'entendrait « aa », un autre mot. */
+const MORA_MIN = 0.16, MORA_HOLD = 0.17, MORA_FADE = 0.05;
 function synthPlan(key) {
-  if (isMora(key)) {                                   // son isolé : on le tient ~300 ms
-    if (key === "ん" || key === "ン") return { text: "んん", rate: 100, mora: true };
+  if (isMora(key)) {                                   // son isolé : tel que la voix le dit
     let t = key; if (t === "へ") t = "ヘ"; if (t === "を" || t === "ヲ") t = "お";
-    return { text: t + "ー", rate: 100, mora: true };
+    return { text: t, held: t === "ん" || t === "ン" ? "んん" : t + "ー", rate: 100, mora: true };
   }
   /* particule へ (fin de mot, suivie d'un autre mot) : toujours « e » */
   const text = (SPEECH.get(key) || key).split(" ").map((tok, i, a) => (i < a.length - 1 && tok.length > 1 && tok.endsWith("へ")) ? tok.slice(0, -1) + "え" : tok).join(" ");
@@ -103,6 +109,23 @@ function master(w) {
   return { out, speech: (z - a) / sr };
 }
 
+/* Début et fin de la voix dans un enregistrement (en échantillons), ou null s'il est muet. */
+function voiced(w) {
+  let peak = 0; for (const v of w.s) peak = Math.max(peak, Math.abs(v));
+  if (peak < 0.01) return null;
+  const thr = Math.max(0.006, peak * 0.02);
+  let a = 0, z = w.s.length - 1; while (a < w.s.length && Math.abs(w.s[a]) < thr) a++; while (z > 0 && Math.abs(w.s[z]) < thr) z--;
+  return { a, z };
+}
+/* Ne garde que les « sec » premières secondes de voix, la fin fondue. */
+function hold(w, sec, fade) {
+  const v = voiced(w); if (!v) return w;
+  const end = Math.min(w.s.length, v.a + Math.round(sec * w.sr)), n = Math.min(end - v.a, Math.round(fade * w.sr));
+  const s = w.s.slice(0, end);
+  for (let i = 0; i < n; i++) s[end - 1 - i] *= 0.5 - 0.5 * Math.cos(Math.PI * i / n);
+  return { sr: w.sr, s };
+}
+
 /* ---------- contrôle de la particule は : « wa » attendu ---------- */
 function feats(w) {
   const n = Math.round(w.sr * 0.01), f = [];
@@ -133,16 +156,24 @@ let seq = 0;
 async function tts(text, rate) {
   const base = path.join(TMP, "t" + (seq++)), txt = base + ".txt", wav = base + ".wav";
   fs.writeFileSync(txt, text);
-  await run("say", ["-v", VOICE, "-r", String(rate), "--data-format=LEI16@" + SR, "-o", wav, "-f", txt]);
+  /* « say » reste parfois bloqué sans jamais rendre la main : on l'arrête au bout de 20 s et on recommence */
+  for (let essai = 1; ; essai++) {
+    try { await run("say", ["-v", VOICE, "-r", String(rate), "--data-format=LEI16@" + SR, "-o", wav, "-f", txt], { timeout: 20000, killSignal: "SIGKILL" }); break; }
+    catch (e) { if (essai >= 3) { fs.rmSync(txt, { force: true }); fs.rmSync(wav, { force: true }); throw e; } }
+  }
   const w = readWav(wav); fs.rmSync(txt); fs.rmSync(wav);
   return w;
 }
 const report = { made: 0, kept: 0, failed: [], forcedWa: [], shortest: [] };
 async function build(key) {
   const id = Core.audioId(key), dest = path.join(OUT, id + ".m4a");
-  if (!FORCE && fs.existsSync(dest) && fs.statSync(dest).size > 500) { report.kept++; return; }
   const plan = synthPlan(key);
+  if (!FORCE && !(MORAS && plan.mora) && fs.existsSync(dest) && fs.statSync(dest).size > 500) { report.kept++; return; }
   let w = await tts(plan.text, plan.rate);
+  if (plan.mora) {
+    const v = voiced(w);
+    if (!v || (v.z - v.a) / w.sr < MORA_MIN) w = hold(await tts(plan.held, plan.rate), MORA_HOLD, MORA_FADE);
+  }
   if (!plan.mora && PART.test(plan.text) && !/^はは$/.test(key)) {
     PART.lastIndex = 0;
     const wa = await tts(plan.text.replace(PART, "わ"), plan.rate);
@@ -214,6 +245,7 @@ if (!ONLY) {
 fs.rmSync(TMP, { recursive: true, force: true });
 report.shortest.sort((a, b) => a[0] - b[0]);
 console.log("Créés : " + report.made + " · déjà présents : " + report.kept + " · échecs : " + report.failed.length);
+if (MORAS && report.shortest.length) console.log("Sons isolés, du plus long au plus court : " + report.shortest.slice().reverse().map(x => x[1] + " " + Math.round(x[0] * 1000)).join(" · "));
 if (report.shortest.length) console.log("Sons les plus courts : " + report.shortest.slice(0, 8).map(x => x[1] + " " + Math.round(x[0] * 1000) + " ms").join(" · "));
 if (report.forcedWa.length) console.log("Particule は forcée en « wa » (" + report.forcedWa.length + ") : " + report.forcedWa.join(" | "));
 if (report.failed.length) { console.log("Échecs :\n  " + report.failed.join("\n  ")); process.exitCode = 1; }

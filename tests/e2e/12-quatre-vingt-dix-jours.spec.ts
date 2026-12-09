@@ -3,7 +3,7 @@
 import { D, N, kanjiOf, pKana, pV } from "../../src/shared/core.ts";
 import { expect, ouvrir, test } from "./aides.ts";
 import type { Page } from "./aides.ts";
-import { pagesDeLecon } from "./exercices.ts";
+import { avecLecture, pagesDeLecon } from "./exercices.ts";
 
 async function aller(page: Page, adresse: string): Promise<void> {
   await page.evaluate(a => {
@@ -21,7 +21,7 @@ test.describe("Les 90 jours", () => {
     for (let n = 1; n <= N; n++) {
       if (n > 1) await aller(page, "/jour/" + n);
       await expect(page.locator("h1")).toContainText("Jour " + n + "/ 90");
-      await expect(page.locator(".ttl")).toHaveText(D[n - 1]!.t);
+      await expect(page.locator(".ttl")).toHaveText(avecLecture(D[n - 1]!.t));
       await expect(page.locator("ol.steps > li")).toHaveCount(5);
       await expect(page.locator(".eyebrow").last()).toContainText("Semaine " + (Math.floor((n - 1) / 7) + 1));
       await expect(page.locator("#view .stampbox")).toBeVisible();
@@ -37,7 +37,7 @@ test.describe("Les 90 jours", () => {
       expect(pages, "jour " + n).toBe(1 + Number(pKana(x.kana).length > 0) + Number(kanjiOf(n - 1).length > 0) + Number(pV(x.v).length > 0));
       await expect(page.locator("#fbar i")).toHaveCount(pages);
       await expect(page.locator(".ftop .tt")).toContainText("Jour " + n);
-      await expect(page.locator("#fbody .h2").first()).toHaveText(x.t);
+      await expect(page.locator("#fbody .h2").first()).toHaveText(avecLecture(x.t));
       for (let p = 1; p < pages; p++) {
         await page.keyboard.press("ArrowRight");
         await expect(page.locator("#fbar i.on")).toHaveCount(p + 1);

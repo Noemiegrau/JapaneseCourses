@@ -2,7 +2,7 @@
 import { D, kanjiInfo, kanjiOf, pKana, pV } from "../../src/shared/core.ts";
 import { expect, test, toileDessinee, toucherPuisVoir, tracer } from "./aides.ts";
 import type { Page } from "./aides.ts";
-import { cle, ouvrirEtape, titre } from "./exercices.ts";
+import { avecLecture, cle, ouvrirEtape, titre } from "./exercices.ts";
 
 const suivant = (page: Page) => page.getByRole("button", { name: "Suivant" });
 async function pageSuivante(page: Page, numero: number): Promise<void> {
@@ -47,7 +47,7 @@ test.describe("Leçon", () => {
 
     /* page 1 : le point du jour */
     await expect(page.getByText("Le point du jour")).toBeVisible();
-    await expect(titre(page, x.t)).toBeVisible();
+    await expect(page.locator("#fbody .h2").first()).toHaveText(avecLecture(x.t));
     await expect(page.getByText("Aiko est prof du jour.")).toBeVisible();
     await expect(page.getByRole("button", { name: "Page précédente" })).toHaveCount(0);
 

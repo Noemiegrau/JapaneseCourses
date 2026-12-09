@@ -6,6 +6,7 @@ import { firstOpen, isStamped, stampCount } from "../../shared/state.ts";
 import { useStore } from "../store.ts";
 import { useTitle } from "../util.ts";
 import { Icon } from "../ui/Icon.tsx";
+import { mix } from "../ui/Jp.tsx";
 
 /* semaines ouvertes : gardées d'une visite à l'autre de l'onglet */
 let openWeeks: Set<number> | null = null;
@@ -47,7 +48,7 @@ export function Path() {
             {isOpen ? (
               <ul className="dl">
                 {days.map(i => (
-                  <li key={i}><Link to={"/jour/" + (i + 1)}><span className="n">J{i + 1}</span><span className="t">{D[i]!.t}</span><span className="k" lang="ja">{isStamped(st, i) ? "済" : ""}</span></Link></li>
+                  <li key={i}><Link to={"/jour/" + (i + 1)}><span className="n">J{i + 1}</span><span className="t">{mix(D[i]!.t)}</span><span className="k" lang="ja">{isStamped(st, i) ? "済" : ""}</span></Link></li>
                 ))}
               </ul>
             ) : null}

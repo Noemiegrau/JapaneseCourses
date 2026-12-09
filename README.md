@@ -109,19 +109,38 @@ Pour la mettre à jour après une modification :
   Ce dossier n'est pas versionné par git.
 - **Nous → Exporter une sauvegarde** crée un fichier à garder ; **Importer** le relit. Les sauvegardes des
   anciennes versions sont acceptées.
-- Les réglages propres à un appareil (qui le tient, thème, vitesse du son) restent dans son navigateur.
+- Les réglages propres à un appareil (qui le tient, thème, vitesse du son, lettres latines) restent dans son
+  navigateur.
+
+## La lecture en lettres latines
+
+Sous le japonais s'affiche sa transcription en lettres latines (« ねこが すきです。 » → *neko ga suki desu.*) :
+dans les leçons, le vocabulaire, les cartes, le quiz, l'écoute, le tirage au sort et la section Voyage.
+Elle n'apparaît pas là où la lecture est justement ce qu'il faut trouver : cartes et questions de kana, écriture
+de mémoire. Les voyelles longues portent un trait (ō, ū) ; les particules は, へ, を s'écrivent comme elles se
+disent (wa, e, o).
+
+- Pour la masquer partout : **Nous → Lettres latines sous le japonais → Non**.
+- Dans une fiche de la section Voyage, elle suit le bouton des furigana (振り仮名).
+- La transcription est calculée (`src/shared/romaji.ts`), pas saisie à la main. Pour les longs noms composés de
+  la section Voyage, la coupure des mots vient de `src/shared/places/coupes.ts`, préparé par
+  `node outils/couper-mots.mjs` (propose les coupures) puis relu ; `--ecrire` l'enregistre.
 
 ## Le son
 
 Chaque mot, kana et phrase a son fichier dans `audio/`, enregistré avec la voix japonaise du Mac (Kyoko).
-Les sons courts sont allongés, entourés de silence et mis au même volume.
+Les sons sont entourés de silence et mis au même volume. Un kana seul garde sa durée naturelle (« a », pas « aa »).
 Pour les textes de la section Voyage, la voix reçoit la lecture en kana partout où elle lirait un kanji autrement
 que la fiche.
 
 Pour refaire les sons après avoir modifié le contenu :
 
-    npm run audio                 # seulement ce qui manque
-    npm run audio -- --force      # tout refaire
+    npm run audio                    # seulement ce qui manque
+    npm run audio -- --force         # tout refaire
+    npm run audio -- --sons-isoles   # seulement les kana seuls (あ, か, きゃ…)
+
+Un son refait remplace l'ancien sur les téléphones sans rien faire : l'adresse de chaque son porte une révision
+qui change avec les fichiers.
 
 Pour une voix plus naturelle : Réglages Système → Accessibilité → Contenu énoncé → Voix du système →
 Gérer les voix → Japonais → téléchargez « Kyoko (Premium) », puis :
@@ -144,6 +163,7 @@ Nécessite macOS.
 |---|---|
 | `Lancer.command` | Démarre tout d'un double-clic |
 | `src/shared/` | La logique commune au serveur et à l'interface : contenu des 90 jours (`data.ts`), jours, cartes et quiz (`core.ts`), progression (`state.ts`), actions et annulation (`actions.ts`) |
+| `src/shared/romaji.ts` | La transcription du japonais en lettres latines |
 | `src/shared/places/` | Les lieux de la section Voyage (un fichier par zone), les itinéraires, les furigana |
 | `src/server/` | Le serveur (Express) et la base de données (SQLite) avec son journal |
 | `src/client/` | L'interface (React) : `screens/` les écrans, `ui/` les composants, `map/` la section Voyage |

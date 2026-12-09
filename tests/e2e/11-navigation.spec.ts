@@ -2,6 +2,7 @@
 import { D } from "../../src/shared/core.ts";
 import { expect, ouvrir, suivre, test } from "./aides.ts";
 import type { Page } from "./aides.ts";
+import { avecLecture } from "./exercices.ts";
 
 const onglets = (page: Page) => page.getByRole("navigation", { name: "Navigation principale" });
 
@@ -43,7 +44,7 @@ test.describe("Navigation", () => {
     await page.getByRole("link", { name: "Jour 9 : " + D[8]!.t }).first().click();
     await expect(page).toHaveURL(/\/jour\/9$/);
     await expect(page.locator("h1")).toContainText("Jour 9");
-    await expect(page.locator(".ttl")).toHaveText(D[8]!.t);
+    await expect(page.locator(".ttl")).toHaveText(avecLecture(D[8]!.t));
     await expect(onglets(page).getByRole("link", { name: "Parcours" })).toHaveAttribute("aria-current", "page");
     /* le lien « Parcours » en haut de la page revient à la liste */
     await page.getByRole("link", { name: "Parcours" }).first().click();

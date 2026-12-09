@@ -21,6 +21,8 @@ export interface Prefs {
   ready: boolean;
   /** écoute : texte caché */
   hide: boolean;
+  /** la transcription en lettres latines s'affiche sous le japonais */
+  romaji: boolean;
 }
 export type SyncState = "wait" | "ok" | "off";
 export interface View {
@@ -47,7 +49,7 @@ const rid = (n = 16): string => {
   return Array.from(a, b => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36]).join("");
 };
 
-const DEFAULT_PREFS: Prefs = { who: "a", theme: "auto", slow: false, dir: "jf", ready: false, hide: false };
+const DEFAULT_PREFS: Prefs = { who: "a", theme: "auto", slow: false, dir: "jf", ready: false, hide: false, romaji: true };
 function loadPrefs(): Prefs {
   const p = lsGet(LS.prefs) as Partial<Prefs> | null, out = { ...DEFAULT_PREFS };
   if (p && typeof p === "object") {
@@ -55,6 +57,7 @@ function loadPrefs(): Prefs {
     if (p.theme === "auto" || p.theme === "light" || p.theme === "dark") out.theme = p.theme;
     if (p.dir === "jf" || p.dir === "fj") out.dir = p.dir;
     out.slow = p.slow === true; out.ready = p.ready === true; out.hide = p.hide === true;
+    out.romaji = p.romaji !== false;
   }
   return out;
 }
