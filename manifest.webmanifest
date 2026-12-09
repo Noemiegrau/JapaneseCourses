@@ -1,0 +1,15 @@
+{
+  "name": "日本語 90 jours",
+  "short_name": "日本語 90",
+  "description": "Programme de japonais à deux : une heure par jour pendant 90 jours.",
+  "lang": "fr",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#f6f4ef",
+  "theme_color": "#f6f4ef",
+  "icons": [
+    { "src": "icone-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

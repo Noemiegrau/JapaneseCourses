@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <rect width="180" height="180" fill="#f6f4ef"/>
+  <g transform="rotate(-8 90 90)">
+    <circle cx="90" cy="90" r="66" fill="#d8402a"/>
+    <circle cx="90" cy="90" r="57" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="5"/>
+    <text x="90" y="92" text-anchor="middle" dominant-baseline="central" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','Noto Sans JP',sans-serif" font-weight="800" font-size="76" fill="#fff">済</text>
+  </g>
+</svg>
